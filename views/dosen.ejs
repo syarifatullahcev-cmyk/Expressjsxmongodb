@@ -1,0 +1,104 @@
+<%- include('partials/header') %>
+
+<div class="container">
+   
+
+    <h2 class="section-title">
+        Daftar Dosen 
+    </h2>
+    
+    <div class="card">
+        <form action="/dosen/add" method="POST" class="form-inline" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) auto;">
+            <input type="text" name="nip" placeholder="Masukkan NIP Dosen" required>
+            <input type="text" name="nama" placeholder="Masukkan Nama Lengkap Dosen" required>
+            <button type="submit" class="btn btn-primary" style="background-color: var(--warning);">Tambah</button>
+        </form>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Objek</th>
+                        <th>NIP</th>
+                        <th>Nama Dosen</th>
+                        <th style="width: 150px; text-align: center;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (typeof dosen !== 'undefined' && dosen.length > 0) { %>
+                        <% dosen.forEach(function(dsn) { %>
+                            <tr>
+                                <td><span class="badge-id"><%= dsn._id %></span></td>
+                                <td><strong style="color:var(--warning)"><%= dsn.nip %></strong></td>
+                                <td><strong><%= dsn.nama %></strong></td>
+                                <td class="actions-cell" style="justify-content: center;">
+                                    <button class="btn-edit" onclick="openEditDosen('<%= dsn._id %>', '<%= dsn.nip %>', '<%= dsn.nama %>')">
+                                        Edit
+                                    </button>
+                                    <form action="/dosen/delete/<%= dsn._id %>" method="POST" onsubmit="return confirm('Yakin hapus dosen ini?')" style="display:inline;">
+                                        <button type="submit" class="btn-danger">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    <% } else { %> 
+                        <tr>
+                            <td colspan="4" style="text-align:center; color:var(--text-muted); padding: 30px;">
+                                Belum ada data dosen.
+                            </td>
+                        </tr> 
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="modalEdit" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header" id="modalTitle">Edit Data</div>
+        <form id="formEdit" action="" method="POST">
+            <div id="formFields" style="display: flex; flex-direction: column; gap: 14px;"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn" style="background:#e2e8f0; color: #334155;" onclick="closeModal()">
+                    Batal
+                </button>
+                <button type="submit" class="btn btn-primary" style="background-color: var(--warning);">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById('modalEdit');
+    const formEdit = document.getElementById('formEdit');
+    const modalTitle = document.getElementById('modalTitle');
+    const formFields = document.getElementById('formFields');
+
+    function openModal() { modal.classList.add('active'); }
+    function closeModal() { modal.classList.remove('active'); }
+
+    function openEditDosen(id, nip, nama) {
+        modalTitle.innerHTML = `Edit Data Dosen`;
+        formEdit.action = `/dosen/edit/${id}`;
+        formFields.innerHTML = `
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-size:12px; font-weight:600; color: var(--text-muted);">NIP Dosen</label>
+                <input type="text" name="nip" value="${nip}" required>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-size:12px; font-weight:600; color: var(--text-muted);">Nama Lengkap Dosen</label>
+                <input type="text" name="nama" value="${nama}" required>
+            </div>
+        `;
+        openModal();
+    }
+
+    window.onclick = function(event) { if (event.target == modal) { closeModal(); } }
+</script>
+
+<%- include('partials/footer') %>

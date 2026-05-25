@@ -1,0 +1,104 @@
+<%- include('partials/header') %>
+
+<div class="container">
+
+    <h2 class="section-title">
+        Daftar Mata Kuliah 
+    </h2>
+    
+    <div class="card">
+        <form action="/matakuliah/add" method="POST" class="form-inline">
+            <input type="text" name="id_mk" placeholder="Kode MK (cth: MK001)" required>
+            <input type="text" name="nama_mk" placeholder="Nama Mata Kuliah" required>
+            <input type="text" name="pengajar" placeholder="Nama Dosen Pengajar" required>
+            <button type="submit" class="btn btn-primary" style="background-color: var(--success);">Tambah</button>
+        </form>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kode MK</th>
+                        <th>Nama Mata Kuliah</th>
+                        <th>Dosen Pengajar</th>
+                        <th style="width: 150px; text-align: center;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (typeof matakuliah !== 'undefined' && matakuliah.length > 0) { %>
+                        <% matakuliah.forEach(function(mk) { %>
+                            <tr>
+                                <td><span class="badge-id" style="background:var(--success-light); color:var(--success); font-weight:600;"><%= mk._id %></span></td>
+                                <td><strong><%= mk['nama mk'] %></strong></td>
+                                <td><strong><%= mk['Pengajarnya siapa'] %></strong></td>
+                                <td class="actions-cell" style="justify-content: center;">
+                                    <button class="btn-edit" onclick="openEditMatakuliah('<%= mk._id %>', '<%= mk['nama mk'] %>', '<%= mk['Pengajarnya siapa'] %>')">   
+                                        Edit
+                                    </button>
+                                    <form action="/matakuliah/delete/<%= mk._id %>" method="POST" onsubmit="return confirm('Yakin hapus mata kuliah ini?')" style="display:inline;">
+                                        <button type="submit" class="btn-danger">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    <% } else { %> 
+                        <tr>
+                            <td colspan="4" style="text-align:center; color:var(--text-muted); padding: 30px;">
+                                Belum ada data mata kuliah.
+                            </td>
+                        </tr> 
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="modalEdit" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header" id="modalTitle">Edit Data</div>
+        <form id="formEdit" action="" method="POST">
+            <div id="formFields" style="display: flex; flex-direction: column; gap: 14px;"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn" style="background:#e2e8f0; color: #334155;" onclick="closeModal()">
+                    Batal
+                </button>
+                <button type="submit" class="btn btn-primary" style="background-color: var(--success);">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById('modalEdit');
+    const formEdit = document.getElementById('formEdit');
+    const modalTitle = document.getElementById('modalTitle');
+    const formFields = document.getElementById('formFields');
+
+    function openModal() { modal.classList.add('active'); }
+    function closeModal() { modal.classList.remove('active'); }
+
+    function openEditMatakuliah(id, namaMk, pengajar) {
+        modalTitle.innerHTML = `Edit Mata Kuliah (${id})`;
+        formEdit.action = `/matakuliah/edit/${id}`;
+        formFields.innerHTML = `
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-size:12px; font-weight:600; color: var(--text-muted);">Nama Mata Kuliah</label>
+                <input type="text" name="nama_mk" value="${namaMk}" required>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-size:12px; font-weight:600; color: var(--text-muted);">Dosen Pengajar</label>
+                <input type="text" name="pengajar" value="${pengajar}" required>
+            </div>
+        `;
+        openModal();
+    }
+
+    window.onclick = function(event) { if (event.target == modal) { closeModal(); } }
+</script>
+
+<%- include('partials/footer') %>

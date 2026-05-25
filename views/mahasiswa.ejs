@@ -1,0 +1,118 @@
+<%- include('partials/header') %>
+
+<div class="container">
+
+    <h2 class="section-title">
+        Daftar Mahasiswa 
+    </h2>
+    
+    <div class="card">
+        <form action="/mahasiswa/add" method="POST" class="form-inline">
+            <input type="text" name="nrp" placeholder="Masukkan NRP Mahasiswa" required>
+            <input type="text" name="nama" placeholder="Masukkan Nama Lengkap" required>
+            <input type="text" name="Mk" placeholder="Mata Kuliah (Pisah dengan koma, cth: MK001,MK002)">
+            <button type="submit" class="btn btn-primary">Tambah</button>
+        </form>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Objek</th>
+                        <th>NRP</th>
+                        <th>Nama Lengkap</th>
+                        <th>Mata Kuliah</th>
+                        <th style="width: 150px; text-align: center;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (typeof mahasiswa !== 'undefined' && mahasiswa.length > 0) { %>
+                        <% mahasiswa.forEach(function(mhs) { %>
+                            <tr>
+                                <td><span class="badge-id"><%= mhs._id %></span></td>
+                                <td><strong style="color:var(--primary)"><%= mhs.nrp %></strong></td>
+                                <td><strong><%= mhs.nama %></strong></td>
+                                <td>
+                                    <% if (mhs.Mk && mhs.Mk.length > 0) { %>
+                                        <% mhs.Mk.forEach(function(mk) { %> 
+                                            <span class="badge-mk"><%= mk %></span> 
+                                        <% }); %>
+                                    <% } else { %> 
+                                        <span style="color:var(--text-muted); font-style:italic; font-size:12px;">Belum mengambil mata kuliah</span> 
+                                    <% } %>
+                                </td>
+                                <td class="actions-cell" style="justify-content: center;">
+                                    <button class="btn-edit" onclick="openEditMahasiswa('<%= mhs._id %>', '<%= mhs.nrp %>', '<%= mhs.nama %>', '<%= mhs.Mk ? mhs.Mk.join(',') : '' %>')">
+                                        Edit
+                                    </button>  
+                                    <form action="/mahasiswa/delete/<%= mhs._id %>" method="POST" onsubmit="return confirm('Yakin hapus mahasiswa ini?')" style="display:inline;">
+                                        <button type="submit" class="btn-danger">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    <% } else { %> 
+                        <tr>
+                            <td colspan="5" style="text-align:center; color:var(--text-muted); padding: 30px;">
+                                Belum ada data mahasiswa.
+                            </td>
+                        </tr> 
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="modalEdit" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header" id="modalTitle">Edit Data</div>
+        <form id="formEdit" action="" method="POST">
+            <div id="formFields" style="display: flex; flex-direction: column; gap: 14px;"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn" style="background:#e2e8f0; color: #334155;" onclick="closeModal()">
+                    Batal
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById('modalEdit');
+    const formEdit = document.getElementById('formEdit');
+    const modalTitle = document.getElementById('modalTitle');
+    const formFields = document.getElementById('formFields');
+
+    function openModal() { modal.classList.add('active'); }
+    function closeModal() { modal.classList.remove('active'); }
+
+    function openEditMahasiswa(id, nrp, nama, mk) {
+        modalTitle.innerHTML = `Edit Data Mahasiswa`;
+        formEdit.action = `/mahasiswa/edit/${id}`;
+        formFields.innerHTML = `
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-size:12px; font-weight:600; color: var(--text-muted);">NRP Mahasiswa</label>
+                <input type="text" name="nrp" value="${nrp}" required>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-size:12px; font-weight:600; color: var(--text-muted);">Nama Lengkap</label>
+                <input type="text" name="nama" value="${nama}" required>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-size:12px; font-weight:600; color: var(--text-muted);">Mata Kuliah (pisahkan dengan koma)</label>
+                <input type="text" name="Mk" value="${mk}">
+            </div>
+        `;
+        openModal();
+    }
+
+    window.onclick = function(event) { if (event.target == modal) { closeModal(); } }
+</script>
+
+<%- include('partials/footer') %>
